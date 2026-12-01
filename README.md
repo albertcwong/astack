@@ -21,7 +21,8 @@ A fork of [tstack](https://github.com/t3dotgg/tstack) with added skills from:
 The agent skills I use every day, cleaned up so anyone can use them. They work
 in Claude Code, Codex, [pi](https://github.com/badlogic/pi-mono),
 [Cursor's `agent` CLI](https://cursor.com/cli), and
-[OpenCode](https://opencode.ai). Skills that need other models (`council`,
+[OpenCode](https://opencode.ai), including the standalone `opencode-llmproxy`
+launcher. Skills that need other models (`council`,
 `review-loop`) call the other CLIs headless (`claude -p`, `codex exec`,
 `pi -p`, `agent -p`), so they behave the same from any of these hosts.
 OpenCode runs the skills but is not a headless reviewer: `opencode run` has no
@@ -95,7 +96,12 @@ git clone https://github.com/albertcwong/astack ~/.local/share/astack/repo
 `scripts/install` links each skill into two folders:
 
 - `~/.claude/skills`, which Claude Code reads.
-- `~/.agents/skills`, which Codex, Cursor's `agent`, pi and opencode read.
+- `~/.agents/skills`, which Codex, Cursor's `agent`, pi, `opencode` and
+  `opencode-llmproxy` read.
+
+If you already have `opencode-llmproxy`, run it and type `/skills` to search
+for an installed skill such as `intent-layer`. The astack installer links the
+skills; it does not install the launcher or configure LLMProxy.
 
 Each skill is a symlink into the clone, so one pull updates every agent:
 
