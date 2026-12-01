@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Link astack skills into the folders coding agents read.
 
-Claude Code reads ~/.claude/skills. Codex, Cursor's agent, pi and opencode read
-~/.agents/skills. Each skill becomes a symlink into this checkout, so a
+Claude Code reads ~/.claude/skills. Codex, Cursor's agent, pi, opencode and
+opencode-llmproxy read ~/.agents/skills. Each skill becomes a symlink into this checkout, so a
 `git pull` updates every agent at once.
 
 Run it again after each pull. It links new skills, removes links to skills that
