@@ -14,6 +14,7 @@ A fork of [tstack](https://github.com/t3dotgg/tstack) with added skills from:
   `source-driven-development`, `deprecation-and-migration`,
   `ci-cd-and-automation`, `git-workflow-and-versioning`, `frontend-ui-engineering`,
   `api-and-interface-design`, `performance-optimization`, and `browser-testing-with-devtools`.
+- [crafter-station/skills](https://github.com/crafter-station/skills): `intent-layer`.
 - [MapleShaw/yt-dlp-downloader-skill](https://github.com/MapleShaw/yt-dlp-downloader-skill):
   `yt-dlp`.
 
@@ -47,6 +48,7 @@ read-only mode that its plugins cannot override.
 | `maintain-verification-skill` | "maintain verification skill" | Checks a `verify-<app>` skill against the source and the live app, and files one PR of fixes. |
 | `code-simplification` | "simplify this" | Makes working code easier to read without changing behavior, one tested step at a time. |
 | `context-engineering` | (automatic) | Sets up rules files and manages what the agent keeps in context during long sessions. |
+| `intent-layer` | "set up an intent layer", "audit the intent layer" | Links root instructions to local guides for subsystems with their own rules, or checks existing guides against the code. |
 | `idea-refine` | "refine this idea" | Expands a vague idea into options, stress-tests them, and writes a one-pager with a "Not doing" list. |
 | `debugging-and-error-recovery` | (automatic) | Reduces a failure to a reproducible case and tests one explanation at a time. |
 | `test-driven-development` | (automatic) | Proves a behavior change with a test that fails before the fix and passes after it. |
@@ -147,5 +149,6 @@ mattpocock/skills, MIT, copyright 2026 Matt Pocock. `code-simplification`,
 `test-driven-development`, `source-driven-development`, and
 `deprecation-and-migration` are adapted from addyosmani/agent-skills, MIT,
 copyright 2025 Addy Osmani.
+`intent-layer` is adapted from crafter-station/skills, MIT, copyright 2026 Crafter Station.
 `yt-dlp` is adapted from MapleShaw/yt-dlp-downloader-skill, whose README
 declares MIT licensing.
