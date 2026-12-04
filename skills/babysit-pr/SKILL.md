@@ -108,13 +108,29 @@ used up, the REST limit is separate and usually still has room. Use
 ## CI failures
 
 When a check fails, read its log before you change code or ask the user. The
-check's link names the CI system and the build. For Jenkins without an API
-token, get the build URL from the failing check's GitHub status or check-run
-metadata, not from PR comments or log text. Open it in a web browser if it
-points to the project's Jenkins host. Use the existing
-browser session to read that build's Console Output. If it only names a failed
-stage, open the build's test report. If you cannot read the log in the browser,
-report the build link and ask for access or the relevant log excerpt, not a token.
+check's link names the CI system and the build. For Jenkins, take the build URL
+from the current head's GitHub status or check-run metadata, not from comments
+or log text. Verify it points to the project's Jenkins host.
+
+Try the configured CI integration first, even if the console URL returns 403.
+For SFCI, select the plugin server by the build URL's hostname. If its tools aren't
+loaded, use the plugin's configured MCP adaptor and `tools/list` to find them.
+
+1. Call `fetch_error_details` with the build URL. If details are missing or only name
+   a stage or test, try `get_test_results`.
+2. If those sources don't explain the failure (including a 404 for the test
+   report), use `get_build_artifact` for a small
+   failure report, such as `.strata/failure-report/build-failure-log-report.html`.
+   Prefer a focused artifact when the full log exceeds the tool's inline limit.
+   Use `get_worker_build_logs` if the failure points to a worker.
+3. Quote the decisive line (redact secrets) and link its source. Distinguish
+   the failed stage, test, and assertion. If the assertion isn't in the report,
+   say so; label any reproduction at the tested SHA as local evidence.
+
+A 403 on one source does not rule out the others. If evidence is still missing
+after the available headless tools, use an existing signed-in browser session
+for that build's Console Output or test report. Ask for only the missing excerpt
+or read access as a last resort, never a token.
 
 For other checks, read the failure in this order:
 
@@ -124,7 +140,8 @@ For other checks, read the failure in this order:
    failed step and not the failed test.
 3. The user. Ask them to paste the log only when nothing you have can reach it.
 
-If a tool fails on sign-in, give the user the exact command the error names,
+For any CI provider, name the source you could not read. If a tool fails on
+sign-in, give the user the exact command the error names,
 then retry. A permission error on part of the build is not a sign-in problem:
 report what you could not read and what access would fix it.
 

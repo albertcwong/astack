@@ -58,6 +58,13 @@ class SafetyRuleTests(unittest.TestCase):
         mode = send.split("## Full stop mode", 1)[1].split("\n## ", 1)[0]
         self.assertIn("Never merge it", mode)
 
+    def test_ci_failure_tools_precede_browser_fallback(self):
+        section = text("babysit-pr").split("## CI failures", 1)[1].split("\n## ", 1)[0]
+        for tool in ("fetch_error_details", "get_test_results", "get_build_artifact"):
+            self.assertLess(section.index(tool), section.index("browser"))
+        self.assertIn("local evidence", section)
+        self.assertNotIn("browser instructions", text("file-pr"))
+
     def test_pr_workflows_set_the_project_base(self):
         for name in ("full-send", "file-pr"):
             with self.subTest(skill=name):
