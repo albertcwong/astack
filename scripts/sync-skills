@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Personal selection and inventory. Delegate portable distribution to the work installer."""
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+root = Path(__file__).resolve().parents[1]
+home = Path.home()
+shared = home / '.agents/skills'
+work = Path(os.environ.get('SKILL_BACKEND', home / '.local/share/gmh-eng/repo/scripts/sync-skills'))
+manifest = json.loads((root / 'sources.json').read_text())
+locks = json.loads((root / 'sources.lock').read_text())
+args = sys.argv[1:] or ['--dry-run']
+if args == ['sources']:
+    print(json.dumps(manifest, indent=2))
+    sys.exit()
+if args[0] in ('list', 'why'):
+    if args[0] == 'why' and len(args) != 2:
+        sys.exit('usage: sync-skills why NAME')
+    seen = set()
+    for directory in [shared, home / '.pi/agent/skills', home / '.config/opencode/skills',
+                      home / '.grok/skills', home / '.claude/skills', home / '.codex/skills']:
+        for path in sorted(directory.glob('*')):
+            name = path.name
+            if args[0] == 'why' and args[1] != name:
+                continue
+            target = path.resolve()
+            if (name, target) in seen or name.startswith('.'):
+                continue
+            seen.add((name, target))
+            provider = 'unregistered'
+            if not (path / 'SKILL.md').is_file():
+                provider = 'orphaned'
+            elif (target / '.gmh-devbar-bridge').exists():
+                provider = 'bridge'
+            elif target.parent.name == 'skills' and target.parent.parent.name.startswith('gmh-'):
+                provider = target.parent.parent.name
+            elif target == (shared / name).resolve():
+                provider = manifest['tools'].get(name, manifest['skills'].get(name, {}).get('type', provider))
+            print(name, provider, target)
+    sys.exit(int(not seen))
+if len(args) != 1 or args[0] not in ('--apply', '--doctor', '--dry-run', '--cleanup', 'audit'):
+    sys.exit('usage: sync-skills list | why NAME | sources | audit | --apply | --dry-run | --doctor | --cleanup')
+apply = args[0] in ('--apply', '--cleanup')
+plan = []
+approved = {}
+for name, item in manifest['skills'].items():
+    if not re.fullmatch('[a-z0-9][a-z0-9-]*', name) or name in manifest['tools']:
+        sys.exit('Invalid or duplicate selection: ' + name)
+    source = (root / Path(item['path']).expanduser()).resolve()
+    if item['type'] == 'git':
+        def git(*cmd):
+            return subprocess.check_output(['git', '-C', source, *cmd], text=True).strip()
+        if git('rev-parse', 'HEAD') != locks.get(name) or git('status', '--porcelain'):
+            sys.exit('Missing pin, modified checkout or revision mismatch: ' + name)
+    elif item['type'] != 'local':
+        sys.exit('Unknown provider: ' + name)
+    dest = shared / name
+    if not (source / 'SKILL.md').is_file() or source.name != name:
+        sys.exit('Missing or misnamed source: ' + name)
+    approved[name] = str(source)
+    if dest.is_symlink() and dest.resolve() == source:
+        continue
+    if dest.exists() or dest.is_symlink():
+        sys.exit('Conflicting provider: ' + name)
+    plan.append((dest, source))
+for name in manifest['tools']:
+    path = shared / name
+    if not (path / 'SKILL.md').is_file():
+        sys.exit('Install vendor skill: ' + name)
+    approved[name] = str(path.resolve())
+for dest, source in plan:
+    print('link' if apply else 'would link', dest, source)
+created = []
+try:
+    if apply:
+        shared.mkdir(parents=True, exist_ok=True)
+        for dest, source in plan:
+            dest.symlink_to(source)
+            created.append(dest)
+    if args == ['audit']:
+        subprocess.run([work.parent / 'check-skill-duplicates'], check=True)
+        args = ['--doctor']
+    result = subprocess.run([work, *args])
+    if result.returncode:
+        sys.exit(result.returncode)
+    created.clear()
+finally:
+    for link in created:
+        link.unlink()
+if apply:
+    receipt = home / '.config/gmh-eng/approved-skills.json'
+    receipt.parent.mkdir(parents=True, exist_ok=True)
+    receipt.write_text(json.dumps(approved, indent=2) + '\n')
+if plan and args == ['--doctor']:
+    sys.exit(1)
