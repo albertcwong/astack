@@ -1,0 +1,21 @@
+{
+  "references": {
+    "pstack": "https://github.com/cursor/plugins/tree/main/pstack",
+    "mattpocock": "https://github.com/mattpocock/skills",
+    "addyosmani": "https://github.com/addyosmani/agent-skills"
+  },
+  "tools": {
+    "hunk-review": "hunk",
+    "rex": "rex"
+  },
+  "skills": {
+    "terminal-browser": {
+      "type": "local",
+      "path": "~/.local/share/terminal-browser/app/skills/default/terminal-browser"
+    },
+    "caveman": {
+      "type": "git",
+      "path": "~/.local/share/astack/mattpocock/skills/productivity/caveman"
+    }
+  }
+}
