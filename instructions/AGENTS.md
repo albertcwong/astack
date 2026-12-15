@@ -42,10 +42,15 @@ These apply across every project and host.
 
 ## Private work notes
 
-- **Location:** `~/notes/<repo>/<issue>-<slug>.md`, where `<repo>` is the GitHub repository
-  name (for example `~/notes/tableau-migration-toolkit/406-sdlc-29.md`). This folder is
-  the same from every checkout and worktree, survives worktree cleanup, and is never
-  committed. Do not write notes inside a repository's `workspace/` or worktree.
+- **Location:** `<repo>/.notes/<issue>-<slug>.md` (or `<repo>/.notes/<slug>.md` when no
+  issue exists yet), under the main repository checkout root (for example
+  `.notes/406-sdlc-29.md`). From a worktree under `.worktrees/<name>`, resolve the main
+  checkout root (the parent of `git rev-parse --git-common-dir`) so notes are shared
+  across worktrees and survive worktree cleanup. Do not write notes inside a worktree or
+  a repository's `workspace/`.
+- **Never checked in:** make sure `/.notes/` is listed in the repo's `.git/info/exclude`
+  (a local ignore; do not edit the tracked `.gitignore` for this). Add the line if it is
+  missing before writing the first note.
 - **Only when needed.** The issue and PR description are the default record. Write a note
   only when there is private state to keep: a review server is running (URL, port, PID,
   restart command), work is being handed to another session, or a session is about to
@@ -54,11 +59,12 @@ These apply across every project and host.
   review URL and port, restart command, and the user's instructions for the task (for
   example "full-stop: no merge"). Start the file with the full issue URL and a
   `State:` line (`in progress`, `in review`, `handed off`, `done`).
-- **Finding work:** look the note up by issue number. To list open work, run
-  `rg -l '^State: (in progress|in review)' ~/notes/<repo>`. There is no index file.
+- **Finding work:** look the note up by issue number in `.notes/`. To list open work, run
+  `rg -l '^State: (in progress|in review)' .notes` from the main checkout root. There is
+  no index file.
 - **Handoff:** write or update the note, then point the other session at its path.
-- Older notes in `<repo>/workspace/local-agents/` are history. Read them when a task
-  references one; do not add new ones there.
+- Older notes in `~/notes/<repo>/` and `<repo>/workspace/local-agents/` are history. Read
+  them when a task references one; do not add new ones there.
 
 ## Long-running services (servers, dev servers, workers)
 
